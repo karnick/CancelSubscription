@@ -5,9 +5,12 @@ let docClientSingleton: DynamoDBDocumentClient | null = null;
 
 export function getDynamoDocClient(): DynamoDBDocumentClient {
   if (docClientSingleton) return docClientSingleton;
-  const client = new DynamoDBClient({
-    region: process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || "us-east-1",
-  });
+  const region =
+    process.env.DYNAMO_REGION ||
+    process.env.AWS_REGION ||
+    process.env.AWS_DEFAULT_REGION ||
+    "us-east-1";
+  const client = new DynamoDBClient({ region });
   docClientSingleton = DynamoDBDocumentClient.from(client, {
     marshallOptions: { removeUndefinedValues: true },
   });
