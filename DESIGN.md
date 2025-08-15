@@ -236,7 +236,7 @@ export const messagesDe = {
 2. **Connect repo to Amplify Hosting** and deploy once.
 3. **Set environment variables** in Amplify → App → Environment → Variables:
    - `SUBSCRIBERS_TABLE=Subscribers-<env>`
-   - `AWS_REGION=<your-region>`
+   - `DYNAMO_REGION=<your-region>` (Amplify blocks `AWS_*` prefixes for env vars)
 4. **Grant DynamoDB permissions** to the Amplify SSR function role:
    - In AWS Console → Amplify app → Backend environments → find the SSR/Server Lambda function → open its Execution role.
    - Attach an inline policy granting only `dynamodb:PutItem` (and optional `GetItem`) to your table ARN(s). Example policy:
@@ -247,14 +247,17 @@ export const messagesDe = {
          {
            "Effect": "Allow",
            "Action": ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:DescribeTable"],
-           "Resource": [
-             "arn:aws:dynamodb:<region>:<account-id>:table/Subscribers-<env>"
-           ]
+           "Resource": ["arn:aws:dynamodb:<region>:<account-id>:table/Subscribers-<env>"]
          }
        ]
      }
      ```
 5. **Redeploy** from Amplify to apply the new environment variables/permissions.
+
+#### IAM role and policy notes (Amplify Gen 2)
+- The SSR Lambda is created per branch; its execution role typically looks like `amplify-<appId>-<branch>-server-role`.
+- Attach the inline policy to THIS execution role (not the build role).
+- Keep least privilege: only `PutItem` (and optional `GetItem`, `DescribeTable`) on your exact table ARN.
 
 ### DynamoDB queries (AWS CLI)
 ```bash
